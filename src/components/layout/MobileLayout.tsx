@@ -13,11 +13,17 @@ export function MobileLayout({ children, currentPage, onNavigate, onResetTab }: 
   const { isModalOpen } = useModal();
 
   return (
-    <div className="fixed inset-0 flex flex-col bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 dark:from-gray-900 dark:via-purple-950 dark:to-indigo-950">
+    <div className="fixed inset-0 flex flex-col" style={{ background: 'var(--color-bg)' }}>
       {/* Header */}
       <header
-        className="flex-shrink-0 glass border-b border-white/10"
-        style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 36px)' }}
+        className="flex-shrink-0"
+        style={{
+          paddingTop: 'max(env(safe-area-inset-top, 0px), 36px)',
+          background: 'rgba(255, 255, 255, 0.92)',
+          backdropFilter: 'blur(12px)',
+          WebkitBackdropFilter: 'blur(12px)',
+          borderBottom: '1px solid var(--color-line)',
+        }}
       >
         <div className="flex items-center justify-between h-14 px-4">
           <div className="flex items-center gap-2.5">

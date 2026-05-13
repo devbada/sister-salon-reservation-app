@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Settings, Lock, Database, Clock, BarChart3, Monitor, Info } from 'lucide-react';
+import { Lock, Database, Clock, BarChart3, Monitor, Info } from 'lucide-react';
 import { SettingsMain, SettingsCategory } from './SettingsMain';
 import { SecuritySettings } from './SecuritySettings';
 import { DataSettings } from './DataSettings';
@@ -129,16 +129,23 @@ export function SettingsPage({ onLockSettingsChange }: SettingsPageProps) {
 
   // Main category list view
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <div className="p-2.5 rounded-xl bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400">
-          <Settings className="w-5 h-5" />
+    <div className="space-y-5">
+      {/* Header — Playful: small label + big title */}
+      <div>
+        <div style={{ fontSize: 13, color: 'var(--color-gray-500)', fontWeight: 600 }}>
+          설정
         </div>
-        <div>
-          <h2 className="heading-2">설정</h2>
-          <p className="text-xs text-gray-500 dark:text-gray-400">앱 설정을 관리합니다</p>
-        </div>
+        <h2
+          style={{
+            fontSize: 26,
+            fontWeight: 800,
+            letterSpacing: '-0.03em',
+            marginTop: 4,
+            color: 'var(--color-ink)',
+          }}
+        >
+          살롱 관리 <span style={{ fontSize: 22 }}>✂</span>
+        </h2>
       </div>
 
       {/* Category List */}

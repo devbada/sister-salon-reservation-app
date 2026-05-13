@@ -44,6 +44,13 @@ impl Database {
             "ALTER TABLE customers ADD COLUMN updated_at TEXT DEFAULT (datetime('now'))",
             // reservations 테이블에 customer_id 추가
             "ALTER TABLE reservations ADD COLUMN customer_id TEXT REFERENCES customers(id)",
+            // [Phase C-1 / C-3] Hair Color + VIP 시스템 컬럼 추가
+            "ALTER TABLE customers ADD COLUMN hair_color_hex TEXT",
+            "ALTER TABLE customers ADD COLUMN hair_color_name TEXT",
+            "ALTER TABLE customers ADD COLUMN is_vip INTEGER DEFAULT 0",
+            // 예약 시점의 머리 색상 스냅샷
+            "ALTER TABLE reservations ADD COLUMN hair_color_hex TEXT",
+            "ALTER TABLE reservations ADD COLUMN hair_color_name TEXT",
         ];
 
         for migration in migrations {
@@ -54,6 +61,12 @@ impl Database {
         // customer_id 인덱스 추가 시도
         let _ = self.conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_reservations_customer ON reservations(customer_id)",
+            []
+        );
+
+        // [Phase C-1] VIP 필터 성능용 인덱스 (단일 살롱 규모에선 선택)
+        let _ = self.conn.execute(
+            "CREATE INDEX IF NOT EXISTS idx_customers_is_vip ON customers(is_vip)",
             []
         );
 

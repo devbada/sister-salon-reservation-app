@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import {
   Plus,
   Pencil,
@@ -13,11 +13,15 @@ import {
   AlertCircle,
   X,
   Clock,
-  ChevronRight,
+  Sparkles,
 } from 'lucide-react';
 import { customerApi, designerApi } from '../../lib/tauri';
 import { useModal } from '../../contexts/ModalContext';
-import type { Customer, CreateCustomerInput, CustomerReservation, Designer } from '../../types';
+import type { Customer, CreateCustomerInput, CustomerReservation, Designer, CustomerFilter } from '../../types';
+import { HairAvatar } from '../common/HairAvatar';
+import { HairColorChip } from '../common/HairColorChip';
+import { HairColorPicker } from '../common/HairColorPicker';
+import { CustomerFilterTabs } from './CustomerFilterTabs';
 
 interface CustomerFormData {
   name: string;
@@ -29,6 +33,9 @@ interface CustomerFormData {
   preferredService: string;
   allergies: string;
   notes: string;
+  hairColorHex: string;
+  hairColorName: string;
+  isVip: boolean;
 }
 
 const initialFormData: CustomerFormData = {
@@ -41,7 +48,43 @@ const initialFormData: CustomerFormData = {
   preferredService: '',
   allergies: '',
   notes: '',
+  hairColorHex: '',
+  hairColorName: '',
+  isVip: false,
 };
+
+// '이번 달' 판정 헬퍼 — 'YYYY-MM-DD' 또는 'YYYY-MM-DD HH:MM:SS' 모두 지원
+function isThisMonth(dateStr?: string | null): boolean {
+  if (!dateStr) return false;
+  // DB는 'YYYY-MM-DD' (last_visit_date) 또는 'YYYY-MM-DD HH:MM:SS' (created_at)
+  const d = new Date(dateStr.replace(' ', 'T'));
+  if (Number.isNaN(d.getTime())) return false;
+  const now = new Date();
+  return d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth();
+}
+
+function applyCustomerFilter(list: Customer[], filter: CustomerFilter): Customer[] {
+  switch (filter) {
+    case 'vip':
+      return list.filter((c) => c.isVip);
+    case 'visited_this_month':
+      return list.filter((c) => isThisMonth(c.lastVisitDate));
+    case 'new_this_month':
+      return list.filter((c) => isThisMonth(c.createdAt));
+    case 'all':
+    default:
+      return list;
+  }
+}
+
+function shortDate(dateStr?: string | null): string {
+  if (!dateStr) return '-';
+  const d = new Date(dateStr.replace(' ', 'T'));
+  if (Number.isNaN(d.getTime())) return '-';
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${m}.${day}`;
+}
 
 export function CustomerManagement() {
   const [customers, setCustomers] = useState<Customer[]>([]);
@@ -55,8 +98,22 @@ export function CustomerManagement() {
   const [selectedCustomer, setSelectedCustomer] = useState<Customer | null>(null);
   const [reservationHistory, setReservationHistory] = useState<CustomerReservation[]>([]);
   const [loadingHistory, setLoadingHistory] = useState(false);
+  const [filter, setFilter] = useState<CustomerFilter>('all');
 
   const { setModalOpen } = useModal();
+
+  // 필터별 카운트는 항상 "검색 결과" 기준으로 계산. (전체 풀에서 카운트하면 UX가 혼란스러움)
+  const counts = useMemo<Record<CustomerFilter, number>>(() => ({
+    all: customers.length,
+    vip: customers.filter((c) => c.isVip).length,
+    visited_this_month: customers.filter((c) => isThisMonth(c.lastVisitDate)).length,
+    new_this_month: customers.filter((c) => isThisMonth(c.createdAt)).length,
+  }), [customers]);
+
+  const visibleCustomers = useMemo(
+    () => applyCustomerFilter(customers, filter),
+    [customers, filter]
+  );
 
   // Sync modal state with showForm and selectedCustomer
   useEffect(() => {
@@ -122,6 +179,9 @@ export function CustomerManagement() {
         preferredService: formData.preferredService || undefined,
         allergies: formData.allergies || undefined,
         notes: formData.notes || undefined,
+        hairColorHex: formData.hairColorHex || undefined,
+        hairColorName: formData.hairColorName || undefined,
+        isVip: formData.isVip,
       };
 
       if (editingId) {
@@ -152,6 +212,9 @@ export function CustomerManagement() {
       preferredService: customer.preferredService || '',
       allergies: customer.allergies || '',
       notes: customer.notes || '',
+      hairColorHex: customer.hairColorHex || '',
+      hairColorName: customer.hairColorName || '',
+      isVip: customer.isVip ?? false,
     });
     setShowForm(true);
     setError(null);
@@ -223,15 +286,49 @@ export function CustomerManagement() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <h1 className="heading-2">고객 관리</h1>
-        <button onClick={() => setShowForm(true)} className="btn btn-primary">
-          <Plus className="w-4 h-4" />
-          고객 등록
+    <div className="space-y-5">
+      {/* Header — Playful: small count label + big title + circular + button */}
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <div style={{ fontSize: 13, color: 'var(--color-gray-500)', fontWeight: 600 }}>
+            총 {visibleCustomers.length}명
+          </div>
+          <h1
+            style={{
+              fontSize: 26,
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              marginTop: 4,
+              color: 'var(--color-ink)',
+            }}
+          >
+            우리 단골들
+          </h1>
+        </div>
+        <button
+          onClick={() => setShowForm(true)}
+          aria-label="새 고객 등록"
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            background: 'var(--color-ink)',
+            color: 'var(--color-primary-400)',
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 6px 14px -6px rgba(31, 45, 39, 0.35)',
+            flexShrink: 0,
+          }}
+        >
+          <Plus className="w-5 h-5" strokeWidth={2.4} />
         </button>
       </div>
+
+      {/* 필터 탭 (전체/VIP/이번달방문/신규) */}
+      <CustomerFilterTabs value={filter} onChange={setFilter} counts={counts} />
 
       {/* Search */}
       <div className="relative">
@@ -388,6 +485,51 @@ export function CustomerManagement() {
                     className="input"
                   />
                 </div>
+
+                {/* [Phase C-3] 머리 색상 선택기 */}
+                <div
+                  style={{
+                    padding: 14,
+                    border: '1px solid var(--color-line)',
+                    borderRadius: 18,
+                    background: 'var(--color-bg)',
+                  }}
+                >
+                  <HairColorPicker
+                    value={formData.hairColorHex || undefined}
+                    onChange={(hex, name) =>
+                      setFormData({ ...formData, hairColorHex: hex, hairColorName: name })
+                    }
+                  />
+                </div>
+
+                {/* [Phase C-1] VIP 토글 */}
+                <label
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '12px 14px',
+                    border: '1px solid var(--color-line)',
+                    borderRadius: 18,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--color-ink)' }}>
+                      VIP 고객
+                    </div>
+                    <div style={{ fontSize: 12, color: 'var(--color-gray-500)', marginTop: 2 }}>
+                      특별 관리 대상으로 표시
+                    </div>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={formData.isVip}
+                    onChange={(e) => setFormData({ ...formData, isVip: e.target.checked })}
+                    className="checkbox"
+                  />
+                </label>
 
                 <div>
                   <label className="label">메모</label>
@@ -570,16 +712,20 @@ export function CustomerManagement() {
       )}
 
       {/* Customer List */}
-      {customers.length === 0 ? (
+      {visibleCustomers.length === 0 ? (
         <div className="glass-card empty-state">
           <Users className="empty-state-icon" />
           <h3 className="heading-3 mb-2">
-            {searchQuery ? '검색 결과가 없습니다' : '등록된 고객이 없습니다'}
+            {searchQuery
+              ? '검색 결과가 없습니다'
+              : filter === 'all'
+              ? '등록된 고객이 없습니다'
+              : '해당 조건의 고객이 없습니다'}
           </h3>
           <p className="text-caption mb-4">
             {searchQuery ? '다른 검색어를 입력해 보세요.' : '새 고객을 등록해 주세요.'}
           </p>
-          {!searchQuery && (
+          {!searchQuery && filter === 'all' && (
             <button onClick={() => setShowForm(true)} className="btn btn-primary">
               <Plus className="w-4 h-4" />
               고객 등록
@@ -587,64 +733,130 @@ export function CustomerManagement() {
           )}
         </div>
       ) : (
-        <div className="glass-card p-0 overflow-hidden">
-          <div className="divide-y divide-black/5 dark:divide-white/5">
-            {customers.map((c, index) => (
-              <div
-                key={c.id}
-                className="flex items-center justify-between p-4 animate-fade-in cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-                style={{ animationDelay: `${index * 50}ms` }}
-                onClick={() => handleSelectCustomer(c)}
-              >
-                <div className="flex items-center gap-4 min-w-0 flex-1">
-                  {/* Avatar */}
-                  <div className="w-11 h-11 rounded-full bg-gradient-to-br from-primary-400 to-secondary-400 flex items-center justify-center flex-shrink-0">
-                    <User className="w-5 h-5 text-white" />
-                  </div>
+        <div className="space-y-3">
+          {visibleCustomers.map((c, index) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => handleSelectCustomer(c)}
+              className="w-full text-left animate-fade-in"
+              style={{
+                animationDelay: `${index * 40}ms`,
+                background: '#FFFFFF',
+                border: '1px solid var(--color-line)',
+                borderRadius: 22,
+                padding: 14,
+                display: 'flex',
+                alignItems: 'center',
+                gap: 14,
+                cursor: 'pointer',
+              }}
+            >
+              {/* Hair color avatar */}
+              <HairAvatar hex={c.hairColorHex} size={48} />
 
-                  {/* Info */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium truncate">{c.name}</p>
-                      {c.totalVisits > 0 && (
-                        <span className="text-xs text-gray-500 dark:text-gray-400">
-                          {c.totalVisits}회 방문
-                        </span>
-                      )}
-                    </div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400 truncate">
-                      {c.phone || '전화번호 없음'}
-                    </p>
-                  </div>
+              {/* Info */}
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                  <span
+                    style={{
+                      fontSize: 15,
+                      fontWeight: 700,
+                      color: 'var(--color-ink)',
+                      letterSpacing: '-0.02em',
+                    }}
+                  >
+                    {c.name}
+                  </span>
+                  {c.isVip && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 3,
+                        padding: '2px 7px',
+                        borderRadius: 999,
+                        background: 'var(--color-warning-light)',
+                        color: 'var(--color-warning-ink)',
+                        fontSize: 10,
+                        fontWeight: 800,
+                        letterSpacing: '0.02em',
+                      }}
+                    >
+                      <Sparkles className="w-2.5 h-2.5" />
+                      VIP
+                    </span>
+                  )}
                 </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-2 ml-2">
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleEdit(c);
-                    }}
-                    className="btn btn-ghost btn-sm btn-icon"
-                    title="수정"
-                  >
-                    <Pencil className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDelete(c.id);
-                    }}
-                    className="btn btn-ghost btn-sm btn-icon text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950"
-                    title="삭제"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                  <ChevronRight className="w-4 h-4 text-gray-400" />
+                <div
+                  style={{
+                    fontSize: 12.5,
+                    color: 'var(--color-gray-500)',
+                    marginTop: 2,
+                    overflow: 'hidden',
+                    textOverflow: 'ellipsis',
+                    whiteSpace: 'nowrap',
+                  }}
+                >
+                  {c.phone || '전화번호 없음'}
+                </div>
+                <div
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    marginTop: 6,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  {c.hairColorHex && (
+                    <HairColorChip hex={c.hairColorHex} name={c.hairColorName} size="sm" />
+                  )}
+                  {c.totalVisits > 0 && (
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        padding: '2px 8px',
+                        borderRadius: 999,
+                        background: 'var(--color-primary-100)',
+                        color: 'var(--color-primary-600)',
+                        fontSize: 10,
+                        fontWeight: 700,
+                      }}
+                    >
+                      방문 {c.totalVisits}회
+                    </span>
+                  )}
                 </div>
               </div>
-            ))}
-          </div>
+
+              {/* Right meta */}
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  alignItems: 'flex-end',
+                  flexShrink: 0,
+                  gap: 4,
+                }}
+              >
+                <div style={{ fontSize: 10, color: 'var(--color-gray-500)', fontWeight: 600 }}>
+                  최근 방문
+                </div>
+                <div
+                  style={{
+                    fontSize: 13,
+                    fontWeight: 800,
+                    color: 'var(--color-ink)',
+                    letterSpacing: '-0.01em',
+                  }}
+                >
+                  {shortDate(c.lastVisitDate)}
+                </div>
+              </div>
+            </button>
+          ))}
         </div>
       )}
     </div>

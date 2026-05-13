@@ -49,13 +49,18 @@ export function BottomTabs({ currentPage, onNavigate, onResetTab, hidden = false
 
   return (
     <nav
-      className={`fixed bottom-0 left-0 right-0 glass border-t border-white/10 z-50 transition-transform duration-200 ${
+      className={`fixed bottom-0 left-0 right-0 z-50 transition-transform duration-200 ${
         hidden ? 'translate-y-full' : 'translate-y-0'
       }`}
       style={{
+        // Playful: dark ink bar with top rounded corners
+        background: 'var(--color-ink)',
+        borderTopLeftRadius: 28,
+        borderTopRightRadius: 28,
         paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 12px)',
         paddingLeft: 'env(safe-area-inset-left, 0px)',
         paddingRight: 'env(safe-area-inset-right, 0px)',
+        boxShadow: '0 -8px 24px -8px rgba(31, 45, 39, 0.18)',
       }}
     >
       <div className="flex justify-around items-center h-16 px-2 max-w-lg mx-auto">

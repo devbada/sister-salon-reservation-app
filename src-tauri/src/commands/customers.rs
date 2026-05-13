@@ -18,6 +18,10 @@ pub struct Customer {
     pub total_visits: i32,
     pub last_visit_date: Option<String>,
     pub notes: Option<String>,
+    // [Phase C-1 / C-3] Hair Color + VIP 시스템
+    pub hair_color_hex: Option<String>,
+    pub hair_color_name: Option<String>,
+    pub is_vip: bool,
     pub created_at: String,
     pub updated_at: String,
 }
@@ -34,6 +38,9 @@ pub struct CreateCustomerInput {
     pub preferred_service: Option<String>,
     pub allergies: Option<String>,
     pub notes: Option<String>,
+    pub hair_color_hex: Option<String>,
+    pub hair_color_name: Option<String>,
+    pub is_vip: Option<bool>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -48,6 +55,9 @@ pub struct UpdateCustomerInput {
     pub preferred_service: Option<String>,
     pub allergies: Option<String>,
     pub notes: Option<String>,
+    pub hair_color_hex: Option<String>,
+    pub hair_color_name: Option<String>,
+    pub is_vip: Option<bool>,
 }
 
 #[derive(Debug, Serialize)]
@@ -61,6 +71,13 @@ pub struct CustomerReservation {
     pub status: String,
     pub notes: Option<String>,
 }
+
+/// 모든 SELECT 쿼리가 같은 컬럼 순서를 따르도록 단일 상수화.
+/// 마이그레이션으로 ALTER 된 컬럼들은 항상 NULL/default가 가능하므로 Option/i32 fallback OK.
+const CUSTOMER_COLUMNS: &str = "id, name, phone, email, birthdate, gender, preferred_designer_id, \
+    preferred_service, allergies, total_visits, last_visit_date, notes, \
+    hair_color_hex, hair_color_name, is_vip, \
+    created_at, updated_at";
 
 fn row_to_customer(row: &rusqlite::Row) -> rusqlite::Result<Customer> {
     Ok(Customer {
@@ -76,8 +93,11 @@ fn row_to_customer(row: &rusqlite::Row) -> rusqlite::Result<Customer> {
         total_visits: row.get::<_, Option<i32>>(9)?.unwrap_or(0),
         last_visit_date: row.get(10)?,
         notes: row.get(11)?,
-        created_at: row.get(12)?,
-        updated_at: row.get(13)?,
+        hair_color_hex: row.get(12)?,
+        hair_color_name: row.get(13)?,
+        is_vip: row.get::<_, Option<i32>>(14)?.unwrap_or(0) != 0,
+        created_at: row.get(15)?,
+        updated_at: row.get(16)?,
     })
 }
 
@@ -86,15 +106,12 @@ pub fn get_customers(db: State<DbState>) -> Result<Vec<Customer>, String> {
     let db = db.0.lock().map_err(|e| e.to_string())?;
     let conn = db.conn();
 
-    let mut stmt = conn
-        .prepare(
-            "SELECT id, name, phone, email, birthdate, gender, preferred_designer_id,
-                    preferred_service, allergies, total_visits, last_visit_date, notes,
-                    created_at, updated_at
-             FROM customers
-             ORDER BY name"
-        )
-        .map_err(|e| e.to_string())?;
+    let sql = format!(
+        "SELECT {} FROM customers ORDER BY name",
+        CUSTOMER_COLUMNS
+    );
+
+    let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
 
     let rows = stmt
         .query_map([], |row| row_to_customer(row))
@@ -110,15 +127,13 @@ pub fn get_customer(id: String, db: State<DbState>) -> Result<Customer, String> 
     let db = db.0.lock().map_err(|e| e.to_string())?;
     let conn = db.conn();
 
-    conn.query_row(
-        "SELECT id, name, phone, email, birthdate, gender, preferred_designer_id,
-                preferred_service, allergies, total_visits, last_visit_date, notes,
-                created_at, updated_at
-         FROM customers WHERE id = ?1",
-        [&id],
-        |row| row_to_customer(row),
-    )
-    .map_err(|e| e.to_string())
+    let sql = format!(
+        "SELECT {} FROM customers WHERE id = ?1",
+        CUSTOMER_COLUMNS
+    );
+
+    conn.query_row(&sql, [&id], |row| row_to_customer(row))
+        .map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -148,12 +163,14 @@ pub fn create_customer(
 
     let id = Uuid::new_v4().to_string();
     let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
+    let is_vip_int: i32 = if data.is_vip.unwrap_or(false) { 1 } else { 0 };
 
     conn.execute(
         "INSERT INTO customers (id, name, phone, email, birthdate, gender, preferred_designer_id,
                                preferred_service, allergies, total_visits, last_visit_date, notes,
+                               hair_color_hex, hair_color_name, is_vip,
                                created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, NULL, ?10, ?11, ?11)",
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, 0, NULL, ?10, ?11, ?12, ?13, ?14, ?14)",
         rusqlite::params![
             id,
             data.name,
@@ -165,6 +182,9 @@ pub fn create_customer(
             data.preferred_service,
             data.allergies,
             data.notes,
+            data.hair_color_hex,
+            data.hair_color_name,
+            is_vip_int,
             now,
         ],
     )
@@ -183,6 +203,9 @@ pub fn create_customer(
         total_visits: 0,
         last_visit_date: None,
         notes: data.notes,
+        hair_color_hex: data.hair_color_hex,
+        hair_color_name: data.hair_color_name,
+        is_vip: is_vip_int != 0,
         created_at: now.clone(),
         updated_at: now,
     })
@@ -198,15 +221,12 @@ pub fn update_customer(
     let conn = db.conn();
 
     // 기존 데이터 조회
+    let select_sql = format!(
+        "SELECT {} FROM customers WHERE id = ?1",
+        CUSTOMER_COLUMNS
+    );
     let current: Customer = conn
-        .query_row(
-            "SELECT id, name, phone, email, birthdate, gender, preferred_designer_id,
-                    preferred_service, allergies, total_visits, last_visit_date, notes,
-                    created_at, updated_at
-             FROM customers WHERE id = ?1",
-            [&id],
-            |row| row_to_customer(row),
-        )
+        .query_row(&select_sql, [&id], |row| row_to_customer(row))
         .map_err(|e| e.to_string())?;
 
     // 전화번호 변경 시 중복 검사
@@ -236,14 +256,20 @@ pub fn update_customer(
     let preferred_service = data.preferred_service.or(current.preferred_service);
     let allergies = data.allergies.or(current.allergies);
     let notes = data.notes.or(current.notes);
+    let hair_color_hex = data.hair_color_hex.or(current.hair_color_hex);
+    let hair_color_name = data.hair_color_name.or(current.hair_color_name);
+    let is_vip = data.is_vip.unwrap_or(current.is_vip);
+    let is_vip_int: i32 = if is_vip { 1 } else { 0 };
 
     conn.execute(
         "UPDATE customers SET name = ?2, phone = ?3, email = ?4, birthdate = ?5, gender = ?6,
          preferred_designer_id = ?7, preferred_service = ?8, allergies = ?9, notes = ?10,
-         updated_at = ?11 WHERE id = ?1",
+         hair_color_hex = ?11, hair_color_name = ?12, is_vip = ?13,
+         updated_at = ?14 WHERE id = ?1",
         rusqlite::params![
             id, name, phone, email, birthdate, gender,
-            preferred_designer_id, preferred_service, allergies, notes, now
+            preferred_designer_id, preferred_service, allergies, notes,
+            hair_color_hex, hair_color_name, is_vip_int, now
         ],
     )
     .map_err(|e| e.to_string())?;
@@ -261,6 +287,9 @@ pub fn update_customer(
         total_visits: current.total_visits,
         last_visit_date: current.last_visit_date,
         notes,
+        hair_color_hex,
+        hair_color_name,
+        is_vip,
         created_at: current.created_at,
         updated_at: now,
     })
@@ -284,17 +313,12 @@ pub fn search_customers(query: String, db: State<DbState>) -> Result<Vec<Custome
 
     let search_pattern = format!("%{}%", query);
 
-    let mut stmt = conn
-        .prepare(
-            "SELECT id, name, phone, email, birthdate, gender, preferred_designer_id,
-                    preferred_service, allergies, total_visits, last_visit_date, notes,
-                    created_at, updated_at
-             FROM customers
-             WHERE name LIKE ?1 OR phone LIKE ?1
-             ORDER BY name
-             LIMIT 10"
-        )
-        .map_err(|e| e.to_string())?;
+    let sql = format!(
+        "SELECT {} FROM customers WHERE name LIKE ?1 OR phone LIKE ?1 ORDER BY name LIMIT 10",
+        CUSTOMER_COLUMNS
+    );
+
+    let mut stmt = conn.prepare(&sql).map_err(|e| e.to_string())?;
 
     let rows = stmt
         .query_map([&search_pattern], |row| row_to_customer(row))
@@ -310,14 +334,12 @@ pub fn get_customer_by_phone(phone: String, db: State<DbState>) -> Result<Option
     let db = db.0.lock().map_err(|e| e.to_string())?;
     let conn = db.conn();
 
-    let result = conn.query_row(
-        "SELECT id, name, phone, email, birthdate, gender, preferred_designer_id,
-                preferred_service, allergies, total_visits, last_visit_date, notes,
-                created_at, updated_at
-         FROM customers WHERE phone = ?1",
-        [&phone],
-        |row| row_to_customer(row),
+    let sql = format!(
+        "SELECT {} FROM customers WHERE phone = ?1",
+        CUSTOMER_COLUMNS
     );
+
+    let result = conn.query_row(&sql, [&phone], |row| row_to_customer(row));
 
     match result {
         Ok(customer) => Ok(Some(customer)),
@@ -415,6 +437,63 @@ pub fn update_customer_visit_stats(customer_id: String, db: State<DbState>) -> R
         rusqlite::params![customer_id, total_visits, last_visit_date, now],
     )
     .map_err(|e| e.to_string())?;
+
+    Ok(())
+}
+
+// ============================================================================
+// [Phase C-1] VIP 토글 + Hair Color 단축 명령
+// ============================================================================
+
+#[tauri::command]
+pub fn set_customer_vip(
+    id: String,
+    is_vip: bool,
+    db: State<DbState>,
+) -> Result<(), String> {
+    let db = db.0.lock().map_err(|e| e.to_string())?;
+    let conn = db.conn();
+
+    let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
+    let is_vip_int: i32 = if is_vip { 1 } else { 0 };
+
+    let affected = conn
+        .execute(
+            "UPDATE customers SET is_vip = ?2, updated_at = ?3 WHERE id = ?1",
+            rusqlite::params![id, is_vip_int, now],
+        )
+        .map_err(|e| e.to_string())?;
+
+    if affected == 0 {
+        // TODO-minam: 도메인 예외 통일 — 현재 백엔드는 String 에러를 그대로 반환
+        return Err("해당 고객을 찾을 수 없습니다.".to_string());
+    }
+
+    Ok(())
+}
+
+#[tauri::command]
+pub fn set_customer_hair_color(
+    id: String,
+    hex: Option<String>,
+    name: Option<String>,
+    db: State<DbState>,
+) -> Result<(), String> {
+    let db = db.0.lock().map_err(|e| e.to_string())?;
+    let conn = db.conn();
+
+    let now = chrono::Utc::now().format("%Y-%m-%d %H:%M:%S").to_string();
+
+    let affected = conn
+        .execute(
+            "UPDATE customers SET hair_color_hex = ?2, hair_color_name = ?3, updated_at = ?4 WHERE id = ?1",
+            rusqlite::params![id, hex, name, now],
+        )
+        .map_err(|e| e.to_string())?;
+
+    if affected == 0 {
+        return Err("해당 고객을 찾을 수 없습니다.".to_string());
+    }
 
     Ok(())
 }

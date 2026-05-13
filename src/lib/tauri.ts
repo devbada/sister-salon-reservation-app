@@ -28,6 +28,9 @@ interface CreateReservationInput {
   designerId?: string;
   serviceType?: string;
   notes?: string;
+  // [Phase C-3] 시술 시점 머리 색상 스냅샷
+  hairColorHex?: string;
+  hairColorName?: string;
 }
 
 // 예약 관리
@@ -79,6 +82,11 @@ export const customerApi = {
     invoke<CustomerReservation[]>('get_customer_reservations', { customerId }),
   updateVisitStats: (customerId: string) =>
     invoke<void>('update_customer_visit_stats', { customerId }),
+  // [Phase C-1] VIP 토글 / Hair Color 단축 명령
+  setVip: (id: string, isVip: boolean) =>
+    invoke<void>('set_customer_vip', { id, isVip }),
+  setHairColor: (id: string, hex?: string, name?: string) =>
+    invoke<void>('set_customer_hair_color', { id, hex, name }),
 };
 
 // 통계

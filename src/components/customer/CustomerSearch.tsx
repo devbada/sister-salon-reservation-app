@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { Search, User, Loader2, X } from 'lucide-react';
 import { customerApi } from '../../lib/tauri';
 import type { Customer } from '../../types';
+import { HairAvatar } from '../common/HairAvatar';
 
 interface CustomerSearchProps {
   onSelect: (customer: Customer) => void;
@@ -120,11 +121,24 @@ export function CustomerSearch({
   if (selectedCustomer) {
     return (
       <div
-        className={`flex items-center gap-3 p-3 rounded-xl bg-primary-50 dark:bg-primary-900/20 border border-primary-200 dark:border-primary-800 ${className}`}
+        className={className}
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          padding: 12,
+          borderRadius: 18,
+          background: 'var(--color-primary-100)',
+          border: '1px solid var(--color-line)',
+        }}
       >
-        <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-secondary-400 flex items-center justify-center flex-shrink-0">
-          <User className="w-4 h-4 text-white" />
-        </div>
+        {selectedCustomer.hairColorHex ? (
+          <HairAvatar hex={selectedCustomer.hairColorHex} size={36} />
+        ) : (
+          <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-secondary-400 flex items-center justify-center flex-shrink-0">
+            <User className="w-4 h-4 text-white" />
+          </div>
+        )}
         <div className="flex-1 min-w-0">
           <p className="font-medium text-sm truncate">{selectedCustomer.phone || '전화번호 없음'}</p>
           {selectedCustomer.name && (
@@ -134,7 +148,7 @@ export function CustomerSearch({
         <button
           type="button"
           onClick={handleClear}
-          className="p-1.5 rounded-lg hover:bg-primary-100 dark:hover:bg-primary-800 text-primary-600 dark:text-primary-400 transition-colors"
+          className="p-1.5 rounded-lg hover:bg-primary-200 text-primary-600 transition-colors"
         >
           <X className="w-4 h-4" />
         </button>
@@ -185,9 +199,13 @@ export function CustomerSearch({
                     : 'hover:bg-gray-50 dark:hover:bg-gray-700'
                 }`}
               >
-                <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-secondary-400 flex items-center justify-center flex-shrink-0">
-                  <User className="w-4 h-4 text-white" />
-                </div>
+                {customer.hairColorHex ? (
+                  <HairAvatar hex={customer.hairColorHex} size={32} />
+                ) : (
+                  <div className="w-9 h-9 rounded-full bg-gradient-to-br from-primary-400 to-secondary-400 flex items-center justify-center flex-shrink-0">
+                    <User className="w-4 h-4 text-white" />
+                  </div>
+                )}
                 <div className="flex-1 min-w-0">
                   <p className="font-medium text-sm truncate">
                     {customer.phone || '전화번호 없음'}

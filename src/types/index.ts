@@ -12,9 +12,21 @@ export interface Reservation {
   serviceType?: string;
   status: ReservationStatus;
   notes?: string;
+  // [Phase C-3] 시술 시점의 머리 색상 스냅샷
+  hairColorHex?: string;
+  hairColorName?: string;
   createdAt: string;
   updatedAt: string;
 }
+
+// 머리 색상 (DESIGN.md §2.4 — 8종 팔레트)
+export interface HairColor {
+  name: string;
+  hex: string;
+}
+
+// 고객 필터 탭
+export type CustomerFilter = 'all' | 'vip' | 'visited_this_month' | 'new_this_month';
 
 // 디자이너
 export interface Designer {
@@ -66,6 +78,10 @@ export interface Customer {
   totalVisits: number;
   lastVisitDate?: string;
   notes?: string;
+  // [Phase C-1 / C-3]
+  hairColorHex?: string;
+  hairColorName?: string;
+  isVip: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -81,6 +97,9 @@ export interface CreateCustomerInput {
   preferredService?: string;
   allergies?: string;
   notes?: string;
+  hairColorHex?: string;
+  hairColorName?: string;
+  isVip?: boolean;
 }
 
 // 고객 예약 이력

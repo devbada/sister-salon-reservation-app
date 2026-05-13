@@ -5,6 +5,8 @@ import { ResponsiveContainer } from './components/layout/ResponsiveContainer';
 import { AppointmentForm } from './components/reservation/AppointmentForm';
 import { ReservationTable } from './components/reservation/ReservationTable';
 import { DateRangeFilter, type DateRange, type DateRangePreset } from './components/reservation/DateRangeFilter';
+import { ReservationsHero } from './components/reservation/ReservationsHero';
+import { DateStrip } from './components/reservation/DateStrip';
 import { CustomerManagement } from './components/customer/CustomerManagement';
 import { DesignerManagement } from './components/designer/DesignerManagement';
 import { BusinessHours } from './components/business-hours/BusinessHours';
@@ -21,6 +23,20 @@ import { useOnboarding } from './hooks/useOnboarding';
 import type { Reservation } from './types';
 
 type Page = 'reservations' | 'customers' | 'designers' | 'business-hours' | 'statistics' | 'settings';
+
+// "5월 12일 화요일 ☀" 형식의 친근한 헤더 라벨
+function formatHeaderLabel(iso: string): string {
+  try {
+    const d = new Date(iso + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return '';
+    const month = d.getMonth() + 1;
+    const day = d.getDate();
+    const wd = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+    return `${month}월 ${day}일 ${wd}요일 ☀`;
+  } catch {
+    return '';
+  }
+}
 
 // Reset state keys for each page
 type ResetKey = number;
@@ -158,7 +174,7 @@ function AppContent() {
         style={{
           position: 'fixed',
           inset: 0,
-          background: 'linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%)',
+          background: '#FFFFFF',
         }}
       />
     );
@@ -195,33 +211,72 @@ function AppContent() {
     switch (currentPage) {
       case 'reservations':
         return (
-          <div className="space-y-6" key={`reservations-${resetKeys.reservations}`}>
-            {/* Header */}
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-              <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-                <h2 className="heading-2">예약 관리</h2>
-                <DateRangeFilter
-                  selectedDate={selectedDate}
-                  onDateChange={setSelectedDate}
-                  onDateRangeChange={handleDateRangeChange}
-                  currentPreset={datePreset}
-                />
-                {dateRange && (
-                  <span className="text-xs text-gray-500 dark:text-gray-400">
-                    {reservations.length}건
-                  </span>
-                )}
+          <div className="space-y-5" key={`reservations-${resetKeys.reservations}`}>
+            {/* Page title — Playful style: small label + large title */}
+            <div className="flex items-end justify-between">
+              <div>
+                <div style={{ fontSize: 13, color: 'var(--color-gray-500)', fontWeight: 600 }}>
+                  {formatHeaderLabel(selectedDate)}
+                </div>
+                <h2
+                  style={{
+                    fontSize: 26,
+                    fontWeight: 800,
+                    letterSpacing: '-0.03em',
+                    marginTop: 4,
+                    color: 'var(--color-ink)',
+                  }}
+                >
+                  오늘의 예약
+                </h2>
               </div>
+              {/* Desktop-only quick action — mobile uses the hero's + button */}
               <button
                 onClick={() => {
                   setEditingReservation(undefined);
                   setShowForm(true);
                 }}
-                className="btn btn-primary"
+                className="btn btn-primary hidden sm:inline-flex"
               >
                 <Plus className="w-4 h-4" />
                 새 예약
               </button>
+            </div>
+
+            {/* Hero stat card */}
+            <ReservationsHero
+              reservations={reservations}
+              onCreateNew={() => {
+                setEditingReservation(undefined);
+                setShowForm(true);
+              }}
+              selectedDate={selectedDate}
+            />
+
+            {/* Date strip (mobile-friendly) */}
+            <DateStrip
+              selectedDate={selectedDate}
+              onSelectDate={(d) => {
+                setSelectedDate(d);
+                // 단일 날짜 선택 시 range/preset은 초기화
+                setDateRange(null);
+                setDatePreset('today');
+              }}
+            />
+
+            {/* Desktop-only advanced date range filter — kept for power users */}
+            <div className="hidden sm:flex items-center gap-3">
+              <DateRangeFilter
+                selectedDate={selectedDate}
+                onDateChange={setSelectedDate}
+                onDateRangeChange={handleDateRangeChange}
+                currentPreset={datePreset}
+              />
+              {dateRange && (
+                <span className="text-xs text-gray-500 dark:text-gray-400">
+                  {reservations.length}건
+                </span>
+              )}
             </div>
 
             {/* Modal */}

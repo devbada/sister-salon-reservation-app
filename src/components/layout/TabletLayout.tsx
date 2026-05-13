@@ -11,7 +11,7 @@ export function TabletLayout({ children, currentPage, onNavigate }: TabletLayout
   const [sidebarOpen, setSidebarOpen] = useState(true);
 
   return (
-    <div className="fixed inset-0 flex bg-gradient-to-br from-pink-50 via-purple-50 to-indigo-50 dark:from-gray-900 dark:via-purple-950 dark:to-indigo-950">
+    <div className="fixed inset-0 flex" style={{ background: 'var(--color-bg)' }}>
       {/* Collapsible Sidebar */}
       <CollapsibleSidebar
         currentPage={currentPage}

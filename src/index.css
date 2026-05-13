@@ -5,72 +5,82 @@
    ============================================ */
 
 @theme {
-  /* === Color Palette === */
+  /* === Color Palette - Playful Mint+Peach === */
 
-  /* Primary - Indigo */
-  --color-primary-50: oklch(0.97 0.02 264);
-  --color-primary-100: oklch(0.93 0.04 264);
-  --color-primary-200: oklch(0.86 0.08 264);
-  --color-primary-300: oklch(0.76 0.12 264);
-  --color-primary-400: oklch(0.66 0.16 264);
-  --color-primary-500: oklch(0.55 0.22 264);
-  --color-primary-600: oklch(0.48 0.22 264);
-  --color-primary-700: oklch(0.42 0.20 264);
-  --color-primary-800: oklch(0.35 0.16 264);
-  --color-primary-900: oklch(0.28 0.12 264);
+  /* Primary - Mint (#86D4B0 core) */
+  --color-primary-50:  oklch(0.97 0.02 160);
+  --color-primary-100: oklch(0.94 0.04 160); /* mintBg #DBF3E6 */
+  --color-primary-200: oklch(0.88 0.07 160);
+  --color-primary-300: oklch(0.83 0.10 160);
+  --color-primary-400: oklch(0.79 0.13 160); /* mint #86D4B0 */
+  --color-primary-500: oklch(0.74 0.13 160); /* primary main */
+  --color-primary-600: oklch(0.55 0.12 160); /* mintInk #1F6B47 */
+  --color-primary-700: oklch(0.45 0.10 160);
+  --color-primary-800: oklch(0.35 0.08 160);
+  --color-primary-900: oklch(0.25 0.06 160);
 
-  /* Secondary - Purple */
-  --color-secondary-50: oklch(0.97 0.02 300);
-  --color-secondary-100: oklch(0.93 0.04 300);
-  --color-secondary-200: oklch(0.86 0.08 300);
-  --color-secondary-300: oklch(0.76 0.12 300);
-  --color-secondary-400: oklch(0.66 0.16 300);
-  --color-secondary-500: oklch(0.58 0.19 300);
-  --color-secondary-600: oklch(0.50 0.18 300);
-  --color-secondary-700: oklch(0.42 0.16 300);
+  /* Secondary - Lilac (#BFB0E8 core) */
+  --color-secondary-50:  oklch(0.97 0.02 290);
+  --color-secondary-100: oklch(0.93 0.04 290); /* lilacBg #ECE5FB */
+  --color-secondary-200: oklch(0.87 0.07 290);
+  --color-secondary-300: oklch(0.80 0.10 290);
+  --color-secondary-400: oklch(0.78 0.10 290); /* lilac #BFB0E8 */
+  --color-secondary-500: oklch(0.74 0.10 290);
+  --color-secondary-600: oklch(0.55 0.13 290);
+  --color-secondary-700: oklch(0.45 0.13 290); /* lilacInk #5C4AA8 */
 
-  /* Accent - Pink/Rose */
-  --color-accent-50: oklch(0.97 0.02 350);
-  --color-accent-100: oklch(0.93 0.05 350);
-  --color-accent-200: oklch(0.88 0.08 350);
-  --color-accent-300: oklch(0.80 0.12 350);
-  --color-accent-400: oklch(0.70 0.16 350);
-  --color-accent-500: oklch(0.62 0.20 350);
+  /* Accent - Peach (#FFB199 core) */
+  --color-accent-50:  oklch(0.97 0.02 40);
+  --color-accent-100: oklch(0.92 0.05 40);  /* peachBg #FFE2D6 */
+  --color-accent-200: oklch(0.87 0.08 40);
+  --color-accent-300: oklch(0.83 0.10 40);
+  --color-accent-400: oklch(0.79 0.12 40);  /* peach #FFB199 */
+  --color-accent-500: oklch(0.74 0.13 40);
+  --color-accent-700: oklch(0.50 0.16 35);  /* peachInk #A8401C */
 
-  /* Semantic Colors */
-  --color-success: oklch(0.72 0.19 142);
-  --color-success-light: oklch(0.92 0.08 142);
-  --color-warning: oklch(0.80 0.16 85);
-  --color-warning-light: oklch(0.94 0.08 85);
-  --color-error: oklch(0.63 0.24 27);
-  --color-error-light: oklch(0.92 0.08 27);
-  --color-info: oklch(0.70 0.15 230);
-  --color-info-light: oklch(0.94 0.06 230);
+  /* Semantic Colors - mapped to Mint/Peach/Lilac/Rose system */
+  --color-success: oklch(0.74 0.13 160);          /* mint */
+  --color-success-light: oklch(0.94 0.04 160);    /* mintBg */
+  --color-success-ink: oklch(0.45 0.10 160);      /* mintInk */
+  --color-warning: oklch(0.79 0.12 40);           /* peach */
+  --color-warning-light: oklch(0.92 0.05 40);     /* peachBg */
+  --color-warning-ink: oklch(0.50 0.16 35);       /* peachInk */
+  --color-error: oklch(0.72 0.16 10);             /* rose #F58FA8 */
+  --color-error-light: oklch(0.93 0.05 10);       /* roseBg #FCDCE5 */
+  --color-error-ink: oklch(0.48 0.16 10);         /* roseInk #A8254A */
+  --color-info: oklch(0.78 0.10 290);             /* lilac */
+  --color-info-light: oklch(0.93 0.04 290);       /* lilacBg */
+  --color-info-ink: oklch(0.45 0.13 290);         /* lilacInk */
 
-  /* Neutral */
-  --color-gray-50: oklch(0.98 0 0);
-  --color-gray-100: oklch(0.96 0 0);
-  --color-gray-200: oklch(0.92 0 0);
-  --color-gray-300: oklch(0.87 0 0);
-  --color-gray-400: oklch(0.70 0 0);
-  --color-gray-500: oklch(0.55 0 0);
-  --color-gray-600: oklch(0.44 0 0);
-  --color-gray-700: oklch(0.37 0 0);
-  --color-gray-800: oklch(0.27 0 0);
-  --color-gray-900: oklch(0.20 0 0);
+  /* Neutral - mint-tinted gray */
+  --color-gray-50:  oklch(0.98 0.005 160);
+  --color-gray-100: oklch(0.95 0.008 160);   /* grayBg #E8EFEB */
+  --color-gray-200: oklch(0.92 0.010 160);
+  --color-gray-300: oklch(0.82 0.012 160);   /* gray #C0CCC6 */
+  --color-gray-400: oklch(0.70 0.010 160);
+  --color-gray-500: oklch(0.55 0.012 160);   /* sub #6E7D74 */
+  --color-gray-600: oklch(0.48 0.014 160);   /* grayInk #5C6B63 */
+  --color-gray-700: oklch(0.38 0.012 160);
+  --color-gray-800: oklch(0.27 0.012 160);
+  --color-gray-900: oklch(0.22 0.014 160);   /* ink #1F2D27 */
 
-  /* Glass */
-  --color-glass-light: rgba(255, 255, 255, 0.72);
-  --color-glass-light-subtle: rgba(255, 255, 255, 0.45);
-  --color-glass-dark: rgba(17, 17, 27, 0.75);
-  --color-glass-dark-subtle: rgba(17, 17, 27, 0.55);
-  --color-glass-border-light: rgba(255, 255, 255, 0.25);
+  /* Surface tokens (Playful) */
+  --color-ink:  oklch(0.22 0.014 160);   /* #1F2D27 */
+  --color-bg:   oklch(1 0 0);            /* #FFFFFF — pure white page background */
+  --color-line: oklch(0.93 0.018 160);   /* #E0EFE6 hairline */
+
+  /* Glass — kept for legacy support, but tone reduced. */
+  --color-glass-light: rgba(255, 255, 255, 0.85);
+  --color-glass-light-subtle: rgba(255, 255, 255, 0.60);
+  --color-glass-dark: rgba(20, 28, 24, 0.78);
+  --color-glass-dark-subtle: rgba(20, 28, 24, 0.55);
+  --color-glass-border-light: rgba(224, 239, 230, 0.9);  /* line tone */
   --color-glass-border-dark: rgba(255, 255, 255, 0.08);
 
-  /* Background Gradients */
-  --gradient-primary: linear-gradient(135deg, var(--color-primary-500), var(--color-secondary-500));
-  --gradient-background-light: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #eef2ff 100%);
-  --gradient-background-dark: linear-gradient(135deg, #0f0f1a 0%, #1a1625 50%, #131320 100%);
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, oklch(0.79 0.13 160) 0%, oklch(0.85 0.10 160) 100%);
+  --gradient-background-light: linear-gradient(135deg, #F2FBF6 0%, #ECFBF3 50%, #F2FBF6 100%);
+  --gradient-background-dark: linear-gradient(135deg, #0f1411 0%, #131c17 50%, #0f1411 100%);
 }
 
 /* ============================================
@@ -163,7 +173,8 @@ html, body, #root {
   overscroll-behavior: none;
   /* 확대 방지 - 스크롤만 허용 */
   touch-action: pan-x pan-y;
-  background: linear-gradient(135deg, #fdf2f8 0%, #f5f3ff 50%, #eef2ff 100%);
+  /* Playful Mint+Peach: pure white surface */
+  background: #FFFFFF;
 }
 
 /* 더블 탭 확대 방지 */
@@ -232,16 +243,12 @@ body {
   }
 
   /* === Cards === */
+  /* Playful: solid card with 1px line, no glass blur. */
   .glass-card {
-    background-color: var(--color-glass-light);
-    backdrop-filter: blur(20px) saturate(180%);
-    -webkit-backdrop-filter: blur(20px) saturate(180%);
-    border: 1px solid var(--color-glass-border-light);
-    border-radius: 16px;
-    box-shadow:
-      0 4px 6px -1px rgba(0, 0, 0, 0.05),
-      0 2px 4px -2px rgba(0, 0, 0, 0.03),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.4);
+    background-color: #FFFFFF;
+    border: 1px solid var(--color-line);
+    border-radius: 22px;
+    box-shadow: none;
     padding: 16px;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
@@ -249,17 +256,14 @@ body {
   @media (min-width: 640px) {
     .glass-card {
       padding: 24px;
-      border-radius: 20px;
+      border-radius: 24px;
     }
   }
 
   .dark .glass-card {
-    background-color: var(--color-glass-dark);
-    border-color: var(--color-glass-border-dark);
-    box-shadow:
-      0 4px 6px -1px rgba(0, 0, 0, 0.2),
-      0 2px 4px -2px rgba(0, 0, 0, 0.1),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.05);
+    background-color: #1b2620;
+    border-color: rgba(255, 255, 255, 0.06);
+    box-shadow: none;
   }
 
   .glass-card-interactive {
@@ -269,9 +273,8 @@ body {
   .glass-card-interactive:hover {
     transform: translateY(-2px);
     box-shadow:
-      0 12px 24px -4px rgba(0, 0, 0, 0.08),
-      0 4px 8px -2px rgba(0, 0, 0, 0.04),
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.5);
+      0 12px 24px -8px rgba(31, 45, 39, 0.12),
+      0 4px 8px -2px rgba(31, 45, 39, 0.06);
   }
 
   .glass-card-interactive:active {
@@ -281,9 +284,9 @@ body {
   /* Simple Card (non-glass) */
   .card {
     background: white;
-    border-radius: 16px;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    border-radius: 22px;
+    border: 1px solid var(--color-line);
+    box-shadow: none;
     overflow: hidden;
   }
 
@@ -298,12 +301,13 @@ body {
     align-items: center;
     justify-content: center;
     gap: 8px;
-    font-weight: 500;
-    border-radius: 12px;
+    font-weight: 700;
+    border-radius: 14px;
     padding: var(--btn-padding);
     font-size: var(--text-btn);
     min-height: var(--btn-height);
     line-height: 1.25;
+    letter-spacing: -0.01em;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
     user-select: none;
@@ -311,7 +315,7 @@ body {
   }
 
   .btn:focus-visible {
-    outline: 2px solid var(--color-primary-500);
+    outline: 2px solid var(--color-primary-400);
     outline-offset: 2px;
   }
 
@@ -320,27 +324,25 @@ body {
     cursor: not-allowed;
   }
 
+  /* Playful Primary: dark ink background + mint text */
   .btn-primary {
-    background: linear-gradient(135deg, var(--color-primary-500), var(--color-primary-600));
-    color: white;
-    box-shadow:
-      0 2px 4px rgba(79, 70, 229, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    background: var(--color-ink);
+    color: var(--color-primary-400);
+    border-radius: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    box-shadow: 0 6px 14px -6px rgba(31, 45, 39, 0.35);
   }
 
   .btn-primary:hover:not(:disabled) {
-    background: linear-gradient(135deg, var(--color-primary-400), var(--color-primary-500));
-    box-shadow:
-      0 4px 12px rgba(79, 70, 229, 0.4),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    background: oklch(0.28 0.020 160);
+    box-shadow: 0 10px 22px -8px rgba(31, 45, 39, 0.4);
     transform: translateY(-1px);
   }
 
   .btn-primary:active:not(:disabled) {
     transform: translateY(0);
-    box-shadow:
-      0 1px 2px rgba(79, 70, 229, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    box-shadow: 0 2px 6px -2px rgba(31, 45, 39, 0.3);
   }
 
   .btn-secondary {
@@ -382,13 +384,16 @@ body {
   }
 
   .btn-danger {
-    background: linear-gradient(135deg, var(--color-error), oklch(0.55 0.24 27));
-    color: white;
-    box-shadow: 0 2px 4px rgba(220, 38, 38, 0.3);
+    background: var(--color-error);
+    color: #fff;
+    border-radius: 18px;
+    font-weight: 700;
+    box-shadow: 0 6px 14px -6px rgba(168, 37, 74, 0.35);
   }
 
   .btn-danger:hover:not(:disabled) {
-    box-shadow: 0 4px 12px rgba(220, 38, 38, 0.4);
+    background: oklch(0.66 0.18 10);
+    box-shadow: 0 10px 22px -8px rgba(168, 37, 74, 0.45);
     transform: translateY(-1px);
   }
 
@@ -424,9 +429,10 @@ body {
     font-size: var(--text-body);
     line-height: 1.5;
     min-height: var(--btn-height);
-    border-radius: 12px;
-    background: #f5f5f7;
-    border: 1.5px solid transparent;
+    border-radius: 14px;
+    /* On white page, use very subtle mint-tinted fill to read as an input */
+    background: #F4FAF7;
+    border: 1px solid var(--color-line);
     color: var(--color-gray-900);
     transition: all 0.2s ease;
   }
@@ -455,14 +461,14 @@ body {
 
   .input:focus {
     outline: none;
-    border-color: var(--color-primary-500);
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
-    background: rgba(255, 255, 255, 0.8);
+    border-color: var(--color-primary-400);
+    box-shadow: 0 0 0 3px rgba(134, 212, 176, 0.25);
+    background: #ffffff;
   }
 
   .dark .input:focus {
-    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25);
-    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 0 3px rgba(134, 212, 176, 0.30);
+    background: rgba(255, 255, 255, 0.10);
   }
 
   .input:disabled {
@@ -513,7 +519,7 @@ body {
   }
 
   .input-error:focus {
-    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    box-shadow: 0 0 0 3px rgba(245, 143, 168, 0.30);
   }
 
   /* Select */
@@ -566,30 +572,38 @@ body {
   }
 
   /* === Status Badges === */
+  /* Playful mapping:
+       pending   = peach
+       confirmed = mint     (primary)
+       completed = lilac
+       cancelled = gray
+       no-show   = rose     (error)
+  */
   .badge {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 4px 10px;
+    gap: 5px;
+    padding: 6px 12px;
     font-size: var(--text-badge);
-    font-weight: 500;
-    border-radius: 20px;
-    line-height: 1.4;
+    font-weight: 700;
+    border-radius: 999px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
   }
 
   .badge-pending {
     background: var(--color-warning-light);
-    color: oklch(0.45 0.12 85);
+    color: var(--color-warning-ink);
   }
 
   .badge-confirmed {
-    background: var(--color-info-light);
-    color: oklch(0.40 0.12 230);
+    background: var(--color-success-light);
+    color: var(--color-success-ink);
   }
 
   .badge-completed {
-    background: var(--color-success-light);
-    color: oklch(0.38 0.14 142);
+    background: var(--color-info-light);
+    color: var(--color-info-ink);
   }
 
   .badge-cancelled {
@@ -599,12 +613,12 @@ body {
 
   .badge-no-show {
     background: var(--color-error-light);
-    color: oklch(0.42 0.18 27);
+    color: var(--color-error-ink);
   }
 
   .badge-active {
     background: var(--color-success-light);
-    color: oklch(0.38 0.14 142);
+    color: var(--color-success-ink);
   }
 
   .badge-inactive {
@@ -642,64 +656,73 @@ body {
   }
 
   .nav-item-active {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(139, 92, 246, 0.12));
+    background: var(--color-primary-100);
     color: var(--color-primary-600);
   }
 
   .dark .nav-item-active {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.2), rgba(139, 92, 246, 0.2));
+    background: rgba(134, 212, 176, 0.20);
     color: var(--color-primary-400);
   }
 
   .nav-item-active:hover {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.18), rgba(139, 92, 246, 0.18));
+    background: var(--color-primary-100);
     color: var(--color-primary-600);
   }
 
   .dark .nav-item-active:hover {
-    background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25));
-    color: var(--color-primary-300);
+    background: rgba(134, 212, 176, 0.28);
+    color: var(--color-primary-400);
   }
 
-  /* Bottom Tab Navigation */
+  /* Bottom Tab Navigation - Playful capsule style */
   .bottom-tab {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 8px 0;
-    min-width: 64px;
+    gap: 3px;
+    padding: 8px 12px;
+    min-width: 56px;
     min-height: var(--tab-min-height);
     font-size: var(--text-tab);
-    font-weight: 500;
-    color: var(--color-gray-500);
-    transition: all 0.2s ease;
-    border-radius: 12px;
+    font-weight: 700;
+    color: #A8B8AE;
+    transition: all 0.25s ease;
+    border-radius: 22px;
+    background: transparent;
   }
 
   .bottom-tab:active {
     transform: scale(0.95);
   }
 
+  /* Active tab: horizontal pill on mint background, ink text */
   .bottom-tab-active {
-    color: var(--color-primary-600);
+    flex-direction: row;
+    gap: 6px;
+    background: var(--color-primary-400);
+    color: var(--color-ink);
+    padding: 0 16px;
+    border-radius: 22px;
   }
 
   .dark .bottom-tab-active {
-    color: var(--color-primary-400);
+    background: var(--color-primary-400);
+    color: var(--color-ink);
   }
 
   .bottom-tab-icon {
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     stroke-width: 1.75;
-    transition: all 0.2s ease;
+    transition: all 0.25s ease;
   }
 
   .bottom-tab-active .bottom-tab-icon {
+    width: 18px;
+    height: 18px;
     stroke-width: 2;
-    transform: scale(1.1);
   }
 
   /* === Tables === */
@@ -740,28 +763,27 @@ body {
     border-bottom: none;
   }
 
-  /* === Mobile Cards === */
+  /* === Mobile Cards === Playful: solid white + line */
   .mobile-card {
-    background: var(--color-glass-light-subtle);
-    backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 16px;
+    background: #FFFFFF;
+    border: 1px solid var(--color-line);
+    border-radius: 22px;
     padding: 16px;
     transition: all 0.2s ease;
   }
 
   .dark .mobile-card {
-    background: var(--color-glass-dark-subtle);
-    border-color: rgba(255, 255, 255, 0.08);
+    background: #1b2620;
+    border-color: rgba(255, 255, 255, 0.06);
   }
 
   .mobile-card:active {
     transform: scale(0.98);
-    background: rgba(255, 255, 255, 0.55);
+    background: var(--color-bg);
   }
 
   .dark .mobile-card:active {
-    background: rgba(255, 255, 255, 0.12);
+    background: #15201a;
   }
 
   /* === Modal / Overlay === */
@@ -803,10 +825,10 @@ body {
     width: 100%;
     max-width: min(90vw, 520px);
     background: white;
-    border-radius: 20px;
+    border-radius: 24px;
     box-shadow:
-      0 25px 50px -12px rgba(0, 0, 0, 0.25),
-      0 0 0 1px rgba(255, 255, 255, 0.1);
+      0 25px 50px -12px rgba(31, 45, 39, 0.25),
+      0 0 0 1px var(--color-line);
     animation: slideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     max-height: calc(100vh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px);
     max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 32px);
@@ -855,7 +877,7 @@ body {
   @media (min-width: 640px) {
     .modal-content {
       max-width: min(80vw, 560px);
-      border-radius: 24px;
+      border-radius: 28px;
     }
 
     .modal-header {
@@ -997,13 +1019,11 @@ body {
     background-size: 200% 100%;
   }
 
-  /* === Logo === */
+  /* === Logo === Playful: ink + accent mint */
   .logo-text {
-    font-weight: 700;
-    background: linear-gradient(135deg, var(--color-primary-500), var(--color-secondary-500));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    font-weight: 800;
+    color: var(--color-ink);
+    letter-spacing: -0.03em;
   }
 }
 

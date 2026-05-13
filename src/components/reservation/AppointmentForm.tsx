@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { X, User, Phone, Calendar, Clock, Scissors, FileText, Loader2, UserPlus, AlertCircle } from 'lucide-react';
 import { reservationApi, designerApi, customerApi } from '../../lib/tauri';
 import { CustomerSearch } from '../customer/CustomerSearch';
+import { HairColorPicker } from '../common/HairColorPicker';
 import type { Reservation, Designer, Customer } from '../../types';
 
 interface CreateReservationInput {
@@ -12,6 +13,8 @@ interface CreateReservationInput {
   designerId?: string;
   serviceType?: string;
   notes?: string;
+  hairColorHex?: string;
+  hairColorName?: string;
 }
 
 interface AppointmentFormProps {
@@ -37,6 +40,8 @@ export function AppointmentForm({ reservation, onSubmit, onCancel }: Appointment
     designerId: reservation?.designerId || '',
     serviceType: reservation?.serviceType || '',
     notes: reservation?.notes || '',
+    hairColorHex: reservation?.hairColorHex || '',
+    hairColorName: reservation?.hairColorName || '',
   });
   const [designers, setDesigners] = useState<Designer[]>([]);
   const [loading, setLoading] = useState(false);
@@ -87,6 +92,9 @@ export function AppointmentForm({ reservation, onSubmit, onCancel }: Appointment
       customerPhone: customer.phone || '',
       designerId: customer.preferredDesignerId || formData.designerId,
       serviceType: customer.preferredService || formData.serviceType,
+      // 고객의 현재 머리 색상을 시술 시점 스냅샷 기본값으로 자동 채움
+      hairColorHex: customer.hairColorHex || formData.hairColorHex,
+      hairColorName: customer.hairColorName || formData.hairColorName,
     });
     setIsNewCustomer(false);
   };
@@ -149,10 +157,24 @@ export function AppointmentForm({ reservation, onSubmit, onCancel }: Appointment
             phone: formData.customerPhone,
             preferredDesignerId: formData.designerId,
             preferredService: formData.serviceType,
+            // 신규 고객 등록 시 머리 색상도 함께 저장
+            hairColorHex: formData.hairColorHex || undefined,
+            hairColorName: formData.hairColorName || undefined,
           });
         } catch {
           // 고객 등록 실패해도 예약은 계속 진행
           console.error('Failed to create customer, continuing with reservation');
+        }
+      } else if (selectedCustomer && formData.hairColorHex && formData.hairColorHex !== selectedCustomer.hairColorHex) {
+        // 기존 고객의 색이 바뀌었다면 customers 측도 가장 최근 시술 색으로 갱신
+        try {
+          await customerApi.setHairColor(
+            selectedCustomer.id,
+            formData.hairColorHex,
+            formData.hairColorName || undefined,
+          );
+        } catch {
+          console.error('Failed to update customer hair color, continuing');
         }
       }
 
@@ -369,6 +391,23 @@ export function AppointmentForm({ reservation, onSubmit, onCancel }: Appointment
               ))}
             </select>
           </div>
+        </div>
+
+        {/* [Phase C-3] Hair Color Section */}
+        <div
+          style={{
+            padding: 14,
+            border: '1px solid var(--color-line)',
+            borderRadius: 18,
+            background: 'var(--color-bg)',
+          }}
+        >
+          <HairColorPicker
+            value={formData.hairColorHex || undefined}
+            onChange={(hex, name) =>
+              setFormData({ ...formData, hairColorHex: hex, hairColorName: name })
+            }
+          />
         </div>
 
         {/* Notes Section */}

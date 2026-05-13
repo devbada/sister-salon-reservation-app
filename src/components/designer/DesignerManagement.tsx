@@ -75,17 +75,47 @@ export function DesignerManagement() {
     setShowForm(false);
   };
 
+  const activeCount = designers.filter((d) => d.isActive).length;
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <h1 className="heading-2">디자이너 관리</h1>
+    <div className="space-y-5">
+      {/* Header — Playful: small count + big title + circular + button */}
+      <div className="flex items-end justify-between gap-4">
+        <div>
+          <div style={{ fontSize: 13, color: 'var(--color-gray-500)', fontWeight: 600 }}>
+            {activeCount}명 근무 중
+          </div>
+          <h1
+            style={{
+              fontSize: 26,
+              fontWeight: 800,
+              letterSpacing: '-0.03em',
+              marginTop: 4,
+              color: 'var(--color-ink)',
+            }}
+          >
+            디자이너
+          </h1>
+        </div>
         <button
           onClick={() => setShowForm(true)}
-          className="btn btn-primary"
+          aria-label="새 디자이너 등록"
+          style={{
+            width: 44,
+            height: 44,
+            borderRadius: 22,
+            background: 'var(--color-ink)',
+            color: 'var(--color-primary-400)',
+            border: 'none',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            boxShadow: '0 6px 14px -6px rgba(31, 45, 39, 0.35)',
+            flexShrink: 0,
+          }}
         >
-          <Plus className="w-4 h-4" />
-          <span className="hidden sm:inline">새 디자이너</span>
+          <Plus className="w-5 h-5" strokeWidth={2.4} />
         </button>
       </div>
 

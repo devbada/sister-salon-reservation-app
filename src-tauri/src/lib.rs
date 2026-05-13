@@ -63,6 +63,8 @@ pub fn run() {
             commands::customers::get_customer_by_phone,
             commands::customers::get_customer_reservations,
             commands::customers::update_customer_visit_stats,
+            commands::customers::set_customer_vip,
+            commands::customers::set_customer_hair_color,
             // 보안
             commands::security::set_lock_pin,
             commands::security::verify_lock_pin,
